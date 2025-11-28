@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pomodoro Master</title>
+<style>
+body{font-family:Inter,Arial;background:#0b1020;color:#e6eef6;display:grid;place-items:center;height:100vh;margin:0}
+.box{width:320px;padding:18px;border-radius:12px;background:linear-gradient(180deg,#071026,#0b1220)}
+.time{font-size:48px;text-align:center;margin:10px 0}
+.controls{display:flex;gap:8px}
+button{flex:1;padding:8px;border-radius:8px;border:none;background:#34d399;color:#05201a}
+</style>
+</head>
+<body>
+<div class="box">
+<h3>Pomodoro Master</h3>
+<div class="time" id="time">25:00</div>
+<div class="controls"><button id="start">Start</button><button id="stop">Pause</button><button id="reset">Reset</button></div>
+<div style="margin-top:10px;font-size:13px">Sessions today: <span id="sessions">0</span></div>
+</div>
+<script>
+const KEY='pomodoro-v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'{}'); if(!state.sessions) state.sessions=[];
+const timeEl=document.getElementById('time'),start=document.getElementById('start'),stop=document.getElementById('stop'),reset=document.getElementById('reset'),sessions=document.getElementById('sessions');
+let duration=25*60,remaining=state.remaining||duration,timer=null;
+function fmt(s){const m=Math.floor(s/60),sec=s%60;return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`}
+function render(){timeEl.textContent=fmt(remaining);sessions.textContent=state.sessions.filter(d=>d===new Date().toISOString().slice(0,10)).length}
+start.addEventListener('click',()=>{if(timer) return;timer=setInterval(()=>{remaining--;state.remaining=remaining;localStorage.setItem(KEY,JSON.stringify(state));if(remaining<=0){clearInterval(timer);timer=null;state.sessions.push(new Date().toISOString().slice(0,10));state.remaining=duration;remaining=duration;localStorage.setItem(KEY,JSON.stringify(state));alert('Session complete!');}render()},1000)});
+stop.addEventListener('click',()=>{if(timer){clearInterval(timer);timer=null;localStorage.setItem(KEY,JSON.stringify(state))}});
+reset.addEventListener('click',()=>{if(timer){clearInterval(timer);timer=null;}remaining=duration;state.remaining=remaining;localStorage.setItem(KEY,JSON.stringify(state));render()});
+render();
+</script>
